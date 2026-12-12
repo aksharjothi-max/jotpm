@@ -73,5 +73,5 @@ export function getPublishedInsights(): InsightArticle[] {
 }
 
 export function getInsightBySlug(slug: string): InsightArticle | undefined {
-  return getInsightArticles().find((article) => article.slug === slug);
+  return getPublishedInsights().find((article) => article.slug === slug);
 }

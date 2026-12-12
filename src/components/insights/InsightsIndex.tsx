@@ -37,14 +37,14 @@ export function InsightsIndex({ articles }: { articles: InsightArticle[] }) {
         ))}
       </div>
       {filtered.length === 0 ? (
-        <p className="mt-10 text-mist">No draft articles in this category yet.</p>
+        <p className="mt-10 text-mist">No articles in this category yet.</p>
       ) : (
         <ul className="mt-10 divide-y divide-line">
           {filtered.map((article) => (
             <li key={article.slug} className="py-8">
               <p className="text-xs uppercase tracking-[0.16em] text-gold">
                 {article.category}
-                {article.featured ? " · Featured" : ""} · Draft · {article.readingTimeMinutes} min
+                {article.featured ? " · Featured" : ""} · {article.readingTimeMinutes} min
               </p>
               <h2 className="mt-3 font-serif text-2xl text-paper">
                 <Link href={`/insights/${article.slug}`} className="hover:text-gold">

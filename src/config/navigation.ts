@@ -11,7 +11,6 @@ export type NavItem = {
 };
 
 export const primaryNavigation: NavItem[] = [
-  { href: "/", label: "Home" },
   {
     href: "/services",
     label: "Services",
@@ -38,17 +37,14 @@ export const primaryNavigation: NavItem[] = [
       },
     ],
   },
-  { href: "/approach", label: "Our Approach" },
-  { href: "/work", label: "Our Work" },
-  { href: "/insights", label: "Insights" },
+  { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
-  { href: "/partnerships", label: "Partnerships" },
   { href: "/contact", label: "Contact" },
 ];
 
 export const primaryCta = {
   href: "/contact",
-  label: "Discuss a Business Challenge",
+  label: "Discuss Your Business",
 } as const;
 
 export const footerNavigation = {
@@ -60,14 +56,13 @@ export const footerNavigation = {
   ],
   company: [
     { href: "/about", label: "About" },
-    { href: "/approach", label: "Our Approach" },
-    { href: "/work", label: "Our Work" },
-    { href: "/partnerships", label: "Partnerships" },
+    { href: "/work", label: "Work" },
+    { href: "/approach", label: "Approach" },
+    { href: "/partnerships", label: "For Agencies" },
     { href: "/contact", label: "Contact" },
   ],
-  insights: [{ href: "/insights", label: "Insights" }],
   legal: [
-    { href: "/privacy", label: "Privacy policy" },
+    { href: "/privacy", label: "Privacy" },
     { href: "/terms", label: "Terms" },
   ],
 } as const;

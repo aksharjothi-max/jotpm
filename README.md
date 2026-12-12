@@ -2,9 +2,9 @@
 
 Independent business and technology consultancy website. Built with Next.js App Router, TypeScript, and Tailwind CSS.
 
-This repository previously held a personal product-management blog. That static site has been replaced by the consulting website specified in the project brief. Older blog posts were not migrated.
+This repository previously held a personal product-management blog. That static site has been replaced by the consulting website. Older blog posts were not migrated.
 
-Search indexing is disabled. The contact form is in a labeled development preview state. Insights articles are unpublished drafts.
+Search indexing is disabled. Insights articles remain unpublished. The public contact path is the company inbox, `JotPMConsulting@gmail.com`. The inquiry form is shown only when email delivery is configured.
 
 ## Run locally
 
@@ -31,11 +31,11 @@ Central configuration lives in `src/config/site.ts`:
 
 - Company name, short name, tagline, description
 - Founder name
-- Contact fields (`email`, `phone`, `address`) — keep `null` until approved
+- Contact fields (`email`, `phone`, `address`)
 - Social links
-- Launch flags (`indexingEnabled`, `contactSubmissionsEnabled`, `insightsPublishingEnabled`)
+- Launch flags (`indexingEnabled`, `insightsPublishingEnabled`)
 
-Navigation is in `src/config/navigation.ts`.
+Navigation is in `src/config/navigation.ts`. Primary nav is Services, Work, About, and Contact. Approach is linked from the homepage and footer. Partnerships lives at `/partnerships` (labeled For Agencies; `/for-agencies` redirects there). Insights is unpublished and omitted from public navigation.
 
 ## Update the visual identity
 
@@ -61,7 +61,8 @@ Service routes are generated from `src/app/services/[slug]/page.tsx`.
 
 1. Add a record to `src/data/work.ts`.
 2. If it is a demonstration, add a component under `src/components/demos/` and wire it in `src/app/work/[slug]/page.tsx`.
-3. Keep `kind: "demonstration"` and a synthetic-data disclosure until there is a real, approved client project.
+3. Capture a real screenshot of the running demonstration into `public/work/<slug>.png`.
+4. Keep `kind: "demonstration"` and a synthetic-data disclosure until there is a real, approved client project.
 
 Do not invent commercial results, testimonials, or customer names.
 
@@ -86,24 +87,25 @@ Categories: Business Strategy, Operations, Business Intelligence, Digital Transf
 To publish an article after review:
 
 1. Set `status: published`.
-2. Set `insightsPublishingEnabled: true` in `src/config/site.ts` if the public catalog should list published pieces.
+2. Set `insightsPublishingEnabled: true` in `src/config/site.ts`.
 3. Keep private research and prospect information out of this folder.
 
-Drafts remain visible with a banner and `noindex` while the site is in preview.
+Unpublished articles are not listed, not included in the sitemap, and return 404 if requested by URL.
 
 ## Configure contact submissions
 
-The form posts to `src/app/api/contact/route.ts`. It validates input and currently returns a preview response. Nothing is emailed.
+The company inbox is `JotPMConsulting@gmail.com`. Until a delivery provider is configured, the contact page uses a `mailto:` link and does not show a form.
 
-When an approved company inbox and provider are ready:
+The optional form posts to `src/app/api/contact/route.ts`. Fields are full name, email, optional business name, and “How can we help?”. A hidden honeypot field ignores obvious spam.
 
-1. Set `CONTACT_TO_EMAIL` and a provider key in the host environment (never commit secrets).
-2. Set `CONTACT_SUBMISSIONS_ENABLED=true`.
-3. Set `contactSubmissionsEnabled: true` in `src/config/site.ts`.
-4. Implement the provider send path in the route handler.
-5. Keep rate limiting and do not connect a personal Gmail account.
+To enable delivery (Resend):
 
-Until then, the contact page must remain clearly labeled as a development preview.
+1. Set `CONTACT_TO_EMAIL=JotPMConsulting@gmail.com` (or keep the default from site config).
+2. Set `CONTACT_FROM_EMAIL` to a sender address verified with Resend.
+3. Set `RESEND_API_KEY` in the host environment (never commit it).
+4. Set `CONTACT_SUBMISSIONS_ENABLED=true`.
+
+Do not connect a personal Gmail account. Do not enable this path without a verified sender.
 
 ## Prepare for production deployment
 
@@ -111,14 +113,14 @@ The app is compatible with Vercel. Do not deploy publicly until identity, factua
 
 Checklist:
 
-- [ ] Approved company email, and optionally phone/address, in `src/config/site.ts`
+- [x] Company email in `src/config/site.ts` (`JotPMConsulting@gmail.com`)
 - [ ] Privacy policy and terms reviewed (`src/app/privacy/page.tsx`, `src/app/terms/page.tsx`)
 - [ ] Insights drafts reviewed; publish flags updated
-- [ ] Contact provider configured
+- [ ] Contact provider configured, if the form should be shown
 - [ ] `indexingEnabled: true` in `src/config/site.ts` (also updates `src/app/robots.ts`)
 - [ ] `NEXT_PUBLIC_SITE_URL` set to the production origin
 - [ ] Accessibility review against WCAG 2.2 AA (do not claim compliance before testing)
-- [ ] Remove or replace this preview-oriented copy
+- [ ] Remove or replace remaining preview-oriented copy on legal pages
 
 ## Directory map
 
@@ -126,8 +128,9 @@ Checklist:
 src/app/            Routes, metadata, robots, sitemap, API
 src/components/     Layout, brand, UI, service, demo, and insight components
 src/config/         Company, launch flags, navigation
-src/content is not used; articles live in /content/insights
-src/data/           Services, methodology, work, synthetic datasets
+src/data/           Services, methodology, work, assessment, about, synthetic datasets
 src/lib/            Metadata, insights loader, contact validation, formatters
+content/insights    Unpublished Markdown drafts
 public/brand/       Logo SVGs
+public/work/        Demonstration screenshots
 ```

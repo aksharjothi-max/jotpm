@@ -17,7 +17,7 @@ export function ProjectFrame({
       <section className="border-b border-line py-16">
         <Container className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <Eyebrow>Demonstration</Eyebrow>
+            <Eyebrow>Interactive demonstration</Eyebrow>
             <h1 className="mt-4 font-serif text-4xl text-paper">{project.title}</h1>
             <p className="mt-4 text-lg leading-8 text-mist">{project.summary}</p>
           </div>
@@ -47,7 +47,7 @@ export function ProjectFrame({
           <Button href="/work" variant="secondary">
             All demonstrations
           </Button>
-          <Button href="/contact">Discuss a related challenge</Button>
+          <Button href="/contact">Discuss Your Business</Button>
         </Container>
       </section>
     </>

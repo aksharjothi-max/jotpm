@@ -3,11 +3,17 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { Container } from "@/components/ui/Container";
 import { formatDate } from "@/lib/format";
-import { getInsightArticles, getInsightBySlug } from "@/lib/insights";
+import { getInsightBySlug, getPublishedInsights } from "@/lib/insights";
 import { createPageMetadata } from "@/lib/metadata";
 
 export function generateStaticParams() {
-  return getInsightArticles().map((article) => ({ slug: article.slug }));
+  const published = getPublishedInsights();
+  if (published.length === 0) {
+    // Cache Components requires at least one param at build time.
+    // The placeholder always 404s and is omitted from the sitemap.
+    return [{ slug: "_" }];
+  }
+  return published.map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({
@@ -17,7 +23,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const article = getInsightBySlug(slug);
-  if (!article) return {};
+  if (!article) return { robots: { index: false, follow: false } };
   return createPageMetadata({
     title: article.title,
     description: article.excerpt,
@@ -34,22 +40,22 @@ export default async function InsightArticlePage({
   const article = getInsightBySlug(slug);
   if (!article) notFound();
 
-  const related = getInsightArticles()
-    .filter((item) => item.slug !== article.slug && item.category === article.category)
+  const related = getPublishedInsights()
+    .filter(
+      (item) => item.slug !== article.slug && item.category === article.category,
+    )
     .slice(0, 3);
 
   return (
     <article className="py-20">
       <Container width="narrow">
-        {article.status !== "published" ? (
-          <p className="mb-8 border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold">
-            Unpublished draft. Not approved for public launch or indexing.
-          </p>
-        ) : null}
         <p className="text-xs uppercase tracking-[0.16em] text-gold">
-          {article.category} · {formatDate(article.date)} · {article.readingTimeMinutes} min read
+          {article.category} · {formatDate(article.date)} ·{" "}
+          {article.readingTimeMinutes} min read
         </p>
-        <h1 className="mt-4 font-serif text-4xl leading-tight text-paper">{article.title}</h1>
+        <h1 className="mt-4 font-serif text-4xl leading-tight text-paper">
+          {article.title}
+        </h1>
         <p className="mt-4 text-sm text-mist">By {article.author}</p>
         <div className="prose-jotpm mt-10 space-y-5 text-base leading-8 text-mist">
           <ReactMarkdown
@@ -77,7 +83,9 @@ export default async function InsightArticlePage({
         </div>
         {article.sources.length > 0 ? (
           <section className="mt-12 border-t border-line pt-8">
-            <h2 className="text-sm uppercase tracking-[0.16em] text-gold">References</h2>
+            <h2 className="text-sm uppercase tracking-[0.16em] text-gold">
+              References
+            </h2>
             <ul className="mt-4 space-y-2 text-sm text-mist">
               {article.sources.map((source) => (
                 <li key={source}>{source}</li>
@@ -87,11 +95,16 @@ export default async function InsightArticlePage({
         ) : null}
         {related.length > 0 ? (
           <section className="mt-12">
-            <h2 className="text-sm uppercase tracking-[0.16em] text-gold">Related drafts</h2>
+            <h2 className="text-sm uppercase tracking-[0.16em] text-gold">
+              Related
+            </h2>
             <ul className="mt-4 space-y-3">
               {related.map((item) => (
                 <li key={item.slug}>
-                  <Link href={`/insights/${item.slug}`} className="text-paper hover:text-gold">
+                  <Link
+                    href={`/insights/${item.slug}`}
+                    className="text-paper hover:text-gold"
+                  >
                     {item.title}
                   </Link>
                 </li>

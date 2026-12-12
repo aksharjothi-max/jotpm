@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { WorkPreviewCard } from "@/components/work/WorkPreviewCard";
 import { site } from "@/config/site";
+import { assessmentFocus } from "@/data/assessment";
 import { businessProblems } from "@/data/problems";
 import { services } from "@/data/services";
-import { workProjects } from "@/data/work";
+import { getFeaturedWork, workProjects } from "@/data/work";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
@@ -19,7 +21,8 @@ export const metadata = createPageMetadata({
 });
 
 export default function HomePage() {
-  const featured = workProjects.filter((project) => project.featured);
+  const featured = getFeaturedWork();
+  const additionalWork = workProjects.filter((project) => !project.featured);
 
   return (
     <>
@@ -27,18 +30,19 @@ export default function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(185,164,126,0.08),transparent_36%)]" />
         <Container width="wide" className="grid items-center gap-12 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:py-28">
           <div>
-            <Eyebrow>Independent business & technology consulting</Eyebrow>
+            <Eyebrow>Strategy. Technology. Performance.</Eyebrow>
             <h1 className="mt-6 max-w-xl font-serif text-4xl leading-[1.05] tracking-tight text-paper sm:text-6xl">
-              {site.tagline}
+              Better businesses. Smarter systems.
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-8 text-mist">
-              Helping businesses solve operational challenges, make better
-              decisions, and build technology that works.
+              JotPM Consulting helps small businesses strengthen operations,
+              improve performance, and make better decisions through practical
+              technology.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Button href="/services">Explore Our Services</Button>
-              <Button href="/approach" variant="secondary">
-                Our Approach
+              <Button href="/contact">Discuss Your Business</Button>
+              <Button href="#featured-work" variant="secondary">
+                Explore Our Work
               </Button>
             </div>
           </div>
@@ -62,6 +66,65 @@ export default function HomePage() {
               unnecessary software. It is to identify practical improvements
               that a team can run, measure, and maintain.
             </p>
+          </div>
+        </Container>
+      </section>
+
+      <section className="border-y border-line py-20 lg:py-28">
+        <Container>
+          <SectionHeading
+            eyebrow="Assessment"
+            title="Start with how the business actually runs."
+            body="Before recommending a solution, JotPM typically begins with a structured look at the current operation. This is how engagements start, not a separate service line."
+          />
+          <div className="mt-14 grid gap-8 md:grid-cols-2">
+            {assessmentFocus.map((item, index) => (
+              <article key={item.title} className="border-t border-gold/40 pt-5">
+                <p className="font-mono text-sm text-gold">
+                  {String(index + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-3 font-serif text-2xl text-paper">{item.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-mist">{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section
+        id="featured-work"
+        className="scroll-mt-20 bg-light py-20 text-navy lg:py-28"
+      >
+        <Container>
+          <SectionHeading
+            tone="light"
+            eyebrow="Featured work"
+            title="Interactive demonstrations of practical systems."
+            body="These concept projects show how a website, an operating view, and related tools can work. Each one uses synthetic data and is labeled as a demonstration."
+          />
+          <div className="mt-12 space-y-8">
+            {featured.map((project) => (
+              <WorkPreviewCard
+                key={project.slug}
+                project={project}
+                featured
+                tone="light"
+              />
+            ))}
+          </div>
+          <div className="mt-8 grid gap-6 lg:grid-cols-3">
+            {additionalWork.map((project) => (
+              <WorkPreviewCard
+                key={project.slug}
+                project={project}
+                tone="light"
+              />
+            ))}
+          </div>
+          <div className="mt-10">
+            <Button href="/work" variant="light">
+              View all work
+            </Button>
           </div>
         </Container>
       </section>
@@ -137,52 +200,23 @@ export default function HomePage() {
       </section>
 
       <section className="border-t border-line bg-light py-20 text-navy lg:py-28">
-        <Container>
-          <SectionHeading
-            tone="light"
-            eyebrow="Featured work"
-            title="Demonstrations, not invented case studies."
-            body="These projects show how an operating view, a CRM workspace, and a client portal can work. They use synthetic data and are labeled as concept work."
-          />
-          <div className="mt-12 grid gap-6 lg:grid-cols-3">
-            {featured.map((project, index) => (
-              <Link
-                key={project.slug}
-                href={project.href}
-                className="flex flex-col border border-navy/10 bg-white p-7 transition-colors hover:border-gold"
-              >
-                <span className="text-xs uppercase tracking-[0.16em] text-navy/45">
-                  0{index + 1} · Concept project
-                </span>
-                <h3 className="mt-5 font-serif text-2xl leading-snug">{project.title}</h3>
-                <p className="mt-4 flex-1 text-sm leading-7 text-navy/70">{project.summary}</p>
-                <span className="mt-6 text-sm text-navy">Open demonstration →</span>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section className="py-20 lg:py-28">
-        <Container className="grid gap-10 border border-line bg-slate p-8 lg:grid-cols-[1fr_1.2fr] lg:p-14">
-          <Eyebrow>Founder</Eyebrow>
+        <Container className="grid gap-10 border border-navy/10 bg-white p-8 lg:grid-cols-[1fr_1.2fr] lg:p-14">
+          <Eyebrow tone="navy">Founder</Eyebrow>
           <div>
-            <h2 className="font-serif text-3xl text-paper sm:text-4xl">
+            <h2 className="font-serif text-3xl sm:text-4xl">
               {site.founder.displayName}
             </h2>
-            <p className="mt-2 text-sm uppercase tracking-[0.16em] text-gold">
+            <p className="mt-2 text-sm uppercase tracking-[0.16em] text-navy/45">
               Founder, {site.name}
             </p>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-mist">
+            <p className="mt-6 max-w-2xl text-base leading-8 text-navy/70">
               Akshar founded JotPM Consulting to combine analytical
-              problem-solving with practical technology development. His work
-              sits at the intersection of business analytics, artificial
-              intelligence, finance, operations, and business process
-              improvement. The firm is independent and founder-led.
+              problem-solving with practical technology development. The firm
+              is independent and founder-led.
             </p>
             <div className="mt-8">
-              <Button href="/about" variant="secondary">
-                About the firm
+              <Button href="/about" variant="light">
+                Meet the founder
               </Button>
             </div>
           </div>

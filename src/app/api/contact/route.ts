@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { launch } from "@/config/site";
 import {
+  formatInquiryEmail,
+  getContactDestination,
   hasContactErrors,
+  isContactDeliveryConfigured,
   parseContactPayload,
 } from "@/lib/contact";
 
@@ -17,8 +19,49 @@ function rateLimited(key: string): boolean {
   return recent.length > MAX_REQUESTS;
 }
 
+async function deliverInquiry(data: {
+  fullName: string;
+  email: string;
+  subject: string;
+  text: string;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const apiKey =
+    process.env.RESEND_API_KEY || process.env.CONTACT_PROVIDER_API_KEY;
+  const from = process.env.CONTACT_FROM_EMAIL;
+  const to = getContactDestination();
+
+  if (!apiKey || !from || !to) {
+    return { ok: false, message: "Email delivery is not configured." };
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [to],
+      reply_to: data.email,
+      subject: data.subject,
+      text: data.text,
+    }),
+  });
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      message: "The inquiry could not be delivered. Email us directly instead.",
+    };
+  }
+
+  return { ok: true };
+}
+
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   if (rateLimited(ip)) {
     return NextResponse.json(
       {
@@ -48,33 +91,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const submissionsEnabled =
-    launch.contactSubmissionsEnabled &&
-    process.env.CONTACT_SUBMISSIONS_ENABLED === "true" &&
-    Boolean(process.env.CONTACT_TO_EMAIL);
+  if (data.website) {
+    return NextResponse.json({ ok: true, status: "received" });
+  }
 
-  if (!submissionsEnabled) {
+  if (!isContactDeliveryConfigured()) {
     return NextResponse.json(
       {
         ok: false,
-        status: "preview",
-        message:
-          "Contact submissions are in a development preview state. No message was sent, stored, or emailed.",
-        received: {
-          interest: data.interest,
-          hasChallenge: data.challenge.length > 0,
-        },
+        status: "unconfigured",
+        message: "Use the email address on this page to send an inquiry.",
       },
       { status: 503 },
     );
   }
 
-  return NextResponse.json(
-    {
-      ok: false,
-      status: "unconfigured",
-      message: "An email provider is not configured.",
-    },
-    { status: 503 },
-  );
+  const { subject, text } = formatInquiryEmail(data);
+  const result = await deliverInquiry({
+    fullName: data.fullName,
+    email: data.email,
+    subject,
+    text,
+  });
+
+  if (!result.ok) {
+    return NextResponse.json(
+      { ok: false, status: "delivery_failed", message: result.message },
+      { status: 502 },
+    );
+  }
+
+  return NextResponse.json({ ok: true, status: "sent" });
 }

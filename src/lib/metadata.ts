@@ -21,25 +21,27 @@ export function createPageMetadata({
   path: string;
 }): Metadata {
   const url = new URL(path, site.url).toString();
-  const fullTitle =
-    title === site.name ? site.name : `${title} | ${site.shortName}`;
+  const isHome = title === site.name;
+  const displayTitle = isHome
+    ? `${site.name} | ${site.tagline}`
+    : `${title} | ${site.shortName}`;
 
   return {
-    title: fullTitle,
+    title: isHome ? { absolute: displayTitle } : title,
     description,
     alternates: { canonical: url },
     robots: noIndexRobots,
     openGraph: {
       type: "website",
       url,
-      title: fullTitle,
+      title: displayTitle,
       description,
       siteName: site.name,
       locale: site.locale,
     },
     twitter: {
       card: "summary_large_image",
-      title: fullTitle,
+      title: displayTitle,
       description,
     },
   };

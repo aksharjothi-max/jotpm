@@ -32,6 +32,9 @@ export type WorkProject = {
   solution: string;
   technicalApproach: string;
   businessValue: string;
+  capabilities: string[];
+  previewImage: string;
+  previewAlt: string;
   syntheticDisclosure: string;
 };
 

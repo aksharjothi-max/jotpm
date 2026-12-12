@@ -14,6 +14,14 @@ export function Footer() {
           <p className="mt-5 max-w-sm text-sm leading-6 text-mist">
             {site.description}
           </p>
+          <p className="mt-4 text-sm">
+            <a
+              href={`mailto:${site.contact.email}`}
+              className="text-paper hover:text-gold"
+            >
+              {site.contact.email}
+            </a>
+          </p>
         </div>
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-gold">
@@ -35,13 +43,6 @@ export function Footer() {
           </p>
           <ul className="mt-4 space-y-3">
             {footerNavigation.company.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="text-sm text-mist hover:text-paper">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-            {footerNavigation.insights.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-sm text-mist hover:text-paper">
                   {item.label}

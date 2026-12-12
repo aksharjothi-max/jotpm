@@ -4,7 +4,7 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata = createPageMetadata({
-  title: "Partnerships",
+  title: "For Agencies",
   description:
     "Potential collaboration models with agencies, consultants, and advisory firms. These are options, not existing partnership claims.",
   path: "/partnerships",
@@ -55,7 +55,7 @@ export default function PartnershipsPage() {
     <>
       <section className="border-b border-line py-20 lg:py-28">
         <Container className="max-w-3xl">
-          <Eyebrow>Partnerships</Eyebrow>
+          <Eyebrow>For agencies</Eyebrow>
           <h1 className="mt-5 font-serif text-4xl leading-tight text-paper sm:text-5xl">
             Collaboration models, not implied alliances.
           </h1>
@@ -101,7 +101,7 @@ export default function PartnershipsPage() {
             Partnership inquiries are welcome. Capacity is assessed per
             request; nothing on this page is a commitment to accept work.
           </p>
-          <Button href="/contact?interest=Partnerships">Partnership inquiry</Button>
+          <Button href="/contact">Discuss collaboration</Button>
         </Container>
       </section>
     </>

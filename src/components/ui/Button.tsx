@@ -39,6 +39,13 @@ export function Button({
   );
 
   if (href) {
+    if (href.startsWith("mailto:") || href.startsWith("http")) {
+      return (
+        <a href={href} className={classes}>
+          {children}
+        </a>
+      );
+    }
     return (
       <Link href={href} className={classes}>
         {children}

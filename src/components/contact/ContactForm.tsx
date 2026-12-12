@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { interestAreas } from "@/config/site";
+import { useState } from "react";
 import {
   hasContactErrors,
   parseContactPayload,
@@ -13,32 +12,24 @@ import { cn } from "@/lib/cn";
 
 const initial: ContactPayload = {
   fullName: "",
+  email: "",
   businessName: "",
-  businessEmail: "",
+  message: "",
   website: "",
-  interest: "",
-  challenge: "",
-  budget: "",
-  timeline: "",
-  additional: "",
 };
 
-export function ContactForm({ defaultInterest }: { defaultInterest?: string }) {
-  const starting = useMemo<ContactPayload>(
-    () => ({
-      ...initial,
-      interest: interestAreas.includes(defaultInterest as (typeof interestAreas)[number])
-        ? (defaultInterest as ContactPayload["interest"])
-        : "",
-    }),
-    [defaultInterest],
-  );
-  const [values, setValues] = useState<ContactPayload>(starting);
+export function ContactForm({ mailtoHref }: { mailtoHref: string }) {
+  const [values, setValues] = useState<ContactPayload>(initial);
   const [errors, setErrors] = useState<ContactFieldErrors>({});
-  const [status, setStatus] = useState<"idle" | "submitting" | "preview" | "error">("idle");
-  const [message, setMessage] = useState<string>("");
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "sent" | "error"
+  >("idle");
+  const [message, setMessage] = useState("");
 
-  function update<K extends keyof ContactPayload>(key: K, value: ContactPayload[K]) {
+  function update<K extends keyof ContactPayload>(
+    key: K,
+    value: ContactPayload[K],
+  ) {
     setValues((current) => ({ ...current, [key]: value }));
   }
 
@@ -63,21 +54,33 @@ export function ContactForm({ defaultInterest }: { defaultInterest?: string }) {
       const payload = (await response.json()) as {
         message?: string;
         status?: string;
+        ok?: boolean;
       };
-      if (payload.status === "preview" || response.status === 503) {
-        setStatus("preview");
-        setMessage(
-          payload.message ??
-            "This form is in a development preview state. No message was sent.",
-        );
+      if (payload.ok && payload.status === "sent") {
+        setStatus("sent");
+        setMessage("Thank you. We received your inquiry and will be in touch.");
+        setValues(initial);
         return;
       }
       setStatus("error");
-      setMessage(payload.message ?? "The inquiry could not be sent.");
+      setMessage(
+        payload.message ??
+          "The inquiry could not be sent. Email us directly instead.",
+      );
     } catch {
       setStatus("error");
-      setMessage("The inquiry could not be sent. Check your connection and try again.");
+      setMessage(
+        "The inquiry could not be sent. Check your connection or email us directly.",
+      );
     }
+  }
+
+  if (status === "sent") {
+    return (
+      <div className="border border-gold/40 bg-gold/10 px-5 py-6">
+        <p className="text-sm leading-7 text-paper">{message}</p>
+      </div>
+    );
   }
 
   return (
@@ -88,10 +91,6 @@ export function ContactForm({ defaultInterest }: { defaultInterest?: string }) {
       action="/api/contact"
       className="space-y-6"
     >
-      <div className="border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-gold">
-        Development preview. Submissions are validated but not delivered until an
-        approved email service is configured.
-      </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <Field
           label="Full name"
@@ -100,113 +99,65 @@ export function ContactForm({ defaultInterest }: { defaultInterest?: string }) {
           error={errors.fullName}
           onChange={(value) => update("fullName", value)}
           required
+          autoComplete="name"
         />
         <Field
-          label="Business name"
-          name="businessName"
-          value={values.businessName}
-          error={errors.businessName}
-          onChange={(value) => update("businessName", value)}
-          required
-        />
-      </div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field
-          label="Business email"
-          name="businessEmail"
+          label="Email address"
+          name="email"
           type="email"
-          value={values.businessEmail}
-          error={errors.businessEmail}
-          onChange={(value) => update("businessEmail", value)}
+          value={values.email}
+          error={errors.email}
+          onChange={(value) => update("email", value)}
           required
-        />
-        <Field
-          label="Website"
-          name="website"
-          value={values.website ?? ""}
-          error={errors.website}
-          onChange={(value) => update("website", value)}
-          optional
-          placeholder="https://"
+          autoComplete="email"
         />
       </div>
+      <Field
+        label="Business name"
+        name="businessName"
+        value={values.businessName}
+        error={errors.businessName}
+        onChange={(value) => update("businessName", value)}
+        optional
+        autoComplete="organization"
+      />
       <div>
-        <Label htmlFor="interest" optional={false}>
-          Area of interest
-        </Label>
-        <select
-          id="interest"
-          name="interest"
-          required
-          value={values.interest}
-          onChange={(event) => update("interest", event.target.value as ContactPayload["interest"])}
-          className={inputClass(Boolean(errors.interest))}
-        >
-          <option value="">Select one</option>
-          {interestAreas.map((area) => (
-            <option key={area} value={area}>
-              {area}
-            </option>
-          ))}
-        </select>
-        {errors.interest ? <ErrorText>{errors.interest}</ErrorText> : null}
-      </div>
-      <div>
-        <Label htmlFor="challenge">Description of the business challenge</Label>
+        <Label htmlFor="message">How can we help?</Label>
         <textarea
-          id="challenge"
-          name="challenge"
+          id="message"
+          name="message"
           required
           rows={6}
-          value={values.challenge}
-          onChange={(event) => update("challenge", event.target.value)}
-          className={inputClass(Boolean(errors.challenge))}
+          value={values.message}
+          onChange={(event) => update("message", event.target.value)}
+          className={inputClass(Boolean(errors.message))}
         />
-        {errors.challenge ? <ErrorText>{errors.challenge}</ErrorText> : null}
+        {errors.message ? <ErrorText>{errors.message}</ErrorText> : null}
       </div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        <Field
-          label="Estimated project budget"
-          name="budget"
-          value={values.budget ?? ""}
-          onChange={(value) => update("budget", value)}
-          optional
-        />
-        <Field
-          label="Desired timeline"
-          name="timeline"
-          value={values.timeline ?? ""}
-          onChange={(value) => update("timeline", value)}
-          optional
-        />
-      </div>
-      <div>
-        <Label htmlFor="additional" optional>
-          Additional information
-        </Label>
-        <textarea
-          id="additional"
-          name="additional"
-          rows={4}
-          value={values.additional ?? ""}
-          onChange={(event) => update("additional", event.target.value)}
-          className={inputClass(false)}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input
+          id="website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={values.website ?? ""}
+          onChange={(event) => update("website", event.target.value)}
         />
       </div>
       {message ? (
-        <p
-          role="status"
-          className={cn(
-            "text-sm leading-6",
-            status === "preview" ? "text-gold" : "text-[#e8b4b4]",
-          )}
-        >
+        <p role="status" className="text-sm leading-6 text-[#e8b4b4]">
           {message}
         </p>
       ) : null}
-      <Button type="submit" disabled={status === "submitting"}>
-        {status === "submitting" ? "Checking…" : "Submit inquiry"}
-      </Button>
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" disabled={status === "submitting"}>
+          {status === "submitting" ? "Sending…" : "Submit Inquiry"}
+        </Button>
+        <Button href={mailtoHref} variant="ghost">
+          Or email us directly
+        </Button>
+      </div>
     </form>
   );
 }
@@ -223,7 +174,9 @@ function Label({
   return (
     <label htmlFor={htmlFor} className="mb-2 block text-sm text-paper">
       {children}
-      {optional ? <span className="ml-2 text-xs text-mist">Optional</span> : null}
+      {optional ? (
+        <span className="ml-2 text-xs text-mist">Optional</span>
+      ) : null}
     </label>
   );
 }
@@ -237,7 +190,7 @@ function Field({
   type = "text",
   required,
   optional,
-  placeholder,
+  autoComplete,
 }: {
   label: string;
   name: string;
@@ -247,7 +200,7 @@ function Field({
   type?: string;
   required?: boolean;
   optional?: boolean;
-  placeholder?: string;
+  autoComplete?: string;
 }) {
   return (
     <div>
@@ -260,10 +213,9 @@ function Field({
         type={type}
         required={required}
         value={value}
-        placeholder={placeholder}
+        autoComplete={autoComplete}
         onChange={(event) => onChange(event.target.value)}
         className={inputClass(Boolean(error))}
-        autoComplete="on"
       />
       {error ? <ErrorText>{error}</ErrorText> : null}
     </div>

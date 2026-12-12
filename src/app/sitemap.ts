@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
 import { getPublishedInsights } from "@/lib/insights";
+import { workProjects } from "@/data/work";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
@@ -12,18 +13,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/services/automation-technology",
     "/approach",
     "/work",
-    "/work/business-intelligence-dashboard",
-    "/work/customer-management-system",
-    "/work/client-portal",
-    "/work/workflow-automation",
-    "/work/business-website",
-    "/insights",
+    ...workProjects.map((project) => project.href),
     "/about",
     "/partnerships",
     "/contact",
     "/privacy",
     "/terms",
   ];
+
+  const published = getPublishedInsights();
+  if (published.length > 0) {
+    routes.push("/insights");
+  }
 
   const lastModified = new Date("2026-12-12");
 
@@ -32,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified,
   }));
 
-  const articles = getPublishedInsights().map((article) => ({
+  const articles = published.map((article) => ({
     url: `${site.url}/insights/${article.slug}`,
     lastModified: new Date(article.date),
   }));

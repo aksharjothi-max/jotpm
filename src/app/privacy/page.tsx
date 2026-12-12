@@ -6,7 +6,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata = createPageMetadata({
   title: "Privacy policy",
   description:
-    "Draft privacy policy describing how the JotPM Consulting website currently handles information.",
+    "How the JotPM Consulting website handles contact information, demonstrations, and unpublished research.",
   path: "/privacy",
 });
 
@@ -23,19 +23,36 @@ export default function PrivacyPage() {
         <section>
           <h2 className="font-serif text-2xl text-paper">What this site does</h2>
           <p className="mt-3">
-            {site.name} currently publishes informational pages and interactive
-            demonstrations. Search indexing is disabled. No advertising pixels,
-            analytics suites, or payment processors are included in this
-            codebase.
+            {site.name} publishes informational pages and interactive
+            demonstrations. Search indexing is currently disabled. No
+            advertising pixels, analytics suites, or payment processors are
+            included in this codebase.
           </p>
         </section>
         <section>
-          <h2 className="font-serif text-2xl text-paper">Contact form</h2>
+          <h2 className="font-serif text-2xl text-paper">Contact</h2>
           <p className="mt-3">
-            The contact form is in a development preview state. Submissions are
-            not delivered to an inbox until an approved email service and
-            destination address are configured. Do not send confidential
-            information through the form while it is in preview.
+            Business inquiries should be sent to{" "}
+            <a
+              href={`mailto:${site.contact.email}`}
+              className="text-paper underline-offset-4 hover:text-gold hover:underline"
+            >
+              {site.contact.email}
+            </a>
+            . That address is the company inbox for this website. A personal
+            Gmail account is not used for site inquiries.
+          </p>
+          <p className="mt-3">
+            If a contact form is enabled, it collects full name, email address,
+            optional business name, and a short description of how we can help.
+            Submissions are emailed to the company inbox and are not stored in
+            this application. A hidden field is used only to ignore automated
+            spam. Do not send confidential information you would not put in
+            ordinary email.
+          </p>
+          <p className="mt-3">
+            Until an email delivery service is configured, the form is not
+            shown. Use the company email address instead.
           </p>
         </section>
         <section>
@@ -48,11 +65,10 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-serif text-2xl text-paper">Contact details</h2>
+          <h2 className="font-serif text-2xl text-paper">Other details</h2>
           <p className="mt-3">
-            A business email address, telephone number, and office address are
-            not published on this site until they are approved. No personal
-            Gmail account is connected to the website.
+            A telephone number and office address are not published. Insights
+            articles remain unpublished until they are reviewed.
           </p>
         </section>
         <section>

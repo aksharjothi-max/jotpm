@@ -9,9 +9,11 @@ export function OrganizationJsonLd() {
     description: site.description,
     slogan: site.tagline,
     url: site.url,
+    email: site.contact.email,
     founder: {
       "@type": "Person",
       name: site.founder.displayName,
+      sameAs: [site.social.linkedin],
     },
     areaServed: {
       "@type": "Country",
