@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #101c2c;
+  --slate: #19283a;
+  --navy-2: #25364d;
+  --gold: #b9a47e;
+  --mist: #b2bece;
+  --paper: #f5f7fa;
+  --border: #354355;
+  --light: #f7f8fa;
+  --ink: #1a2433;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-slate: var(--slate);
+  --color-navy-2: var(--navy-2);
+  --color-gold: var(--gold);
+  --color-mist: var(--mist);
+  --color-paper: var(--paper);
+  --color-line: var(--border);
+  --color-light: var(--light);
+  --color-ink: var(--ink);
+  --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-instrument);
+  --font-mono: var(--font-geist-mono);
+  --spacing-gutter: 1.5rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background: var(--navy);
+    color: var(--paper);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+    font-feature-settings: "ss01" on, "cv11" on;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--gold) 40%, transparent);
+    color: var(--paper);
+  }
+}
+
+@layer components {
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+}

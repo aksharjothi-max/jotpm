@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 40" role="img" aria-labelledby="wordmarkLightTitle">
+  <title id="wordmarkLightTitle">JotPM Consulting</title>
+  <rect x="0" y="0" width="40" height="40" fill="#101C2C"/>
+  <rect x="20" y="8" width="5" height="20" fill="#F5F7FA"/>
+  <rect x="12" y="25" width="13" height="5" fill="#F5F7FA"/>
+  <rect x="27" y="8" width="5" height="5" fill="#B9A47E"/>
+  <text x="52" y="27" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#101C2C" letter-spacing="0.5">JotPM</text>
+</svg>

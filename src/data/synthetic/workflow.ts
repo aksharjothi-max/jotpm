@@ -1,0 +1,51 @@
+export const workflowStages = [
+  {
+    id: "inquiry",
+    title: "Website inquiry",
+    summary: "A visitor submits a structured request from the public site.",
+    system: "Website form",
+    action: "Capture name, business, challenge, and area of interest.",
+  },
+  {
+    id: "validation",
+    title: "Data validation",
+    summary: "Required fields, email format, and message length are checked.",
+    system: "Form + server validation",
+    action: "Reject incomplete or malformed submissions before any record is created.",
+  },
+  {
+    id: "crm",
+    title: "CRM record creation",
+    summary: "A new inquiry record is opened with source, owner, and next step.",
+    system: "CRM workspace",
+    action: "Create the record only after validation succeeds.",
+  },
+  {
+    id: "assignment",
+    title: "Internal assignment",
+    summary: "The inquiry is routed based on area of interest and current capacity.",
+    system: "Internal queue",
+    action: "Assign an owner and due date. No work starts unowned.",
+  },
+  {
+    id: "followup",
+    title: "Follow-up preparation",
+    summary: "A first-response outline is drafted from the inquiry details.",
+    system: "Workspace notes",
+    action: "Prepare questions. Do not auto-send email in this demonstration.",
+  },
+  {
+    id: "tracking",
+    title: "Status tracking",
+    summary: "Stage, last contact, and outstanding questions stay visible.",
+    system: "Pipeline",
+    action: "Move the record only when the operating status actually changed.",
+  },
+  {
+    id: "reporting",
+    title: "Business reporting",
+    summary: "Inquiry volume, response lag, and stage mix feed a simple operating view.",
+    system: "Reporting layer",
+    action: "Aggregate counts from the same records used to run the work.",
+  },
+] as const;
