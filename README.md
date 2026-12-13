@@ -94,9 +94,9 @@ Unpublished articles are not listed, not included in the sitemap, and return 404
 
 ## Configure contact submissions
 
-The company inbox is `JotPMConsulting@gmail.com`. Until a delivery provider is configured, the contact page uses a `mailto:` link and does not show a form.
+The company inbox is `JotPMConsulting@gmail.com`. The Discuss Your Business page (`/discuss-your-business`) shows the inquiry form immediately. The Contact page (`/contact`) still uses a `mailto:` link until delivery is configured.
 
-The optional form posts to `src/app/api/contact/route.ts`. Fields are full name, email, optional business name, and “How can we help?”. A hidden honeypot field ignores obvious spam.
+The form posts to `src/app/api/contact/route.ts`. Fields are name, work email, business name, what you would like help with, and an optional website URL. A hidden honeypot field ignores obvious spam. Success is shown only when delivery actually succeeds; otherwise the company email is shown.
 
 To enable delivery (Resend):
 

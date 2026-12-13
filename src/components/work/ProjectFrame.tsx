@@ -47,7 +47,7 @@ export function ProjectFrame({
           <Button href="/work" variant="secondary">
             All demonstrations
           </Button>
-          <Button href="/contact">Discuss Your Business</Button>
+          <Button href="/discuss-your-business">Discuss Your Business</Button>
         </Container>
       </section>
     </>

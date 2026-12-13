@@ -122,7 +122,7 @@ export default function AboutPage() {
             If this way of working fits the problem in front of you, start a
             conversation.
           </p>
-          <Button href="/contact">Discuss Your Business</Button>
+          <Button href="/discuss-your-business">Discuss Your Business</Button>
         </Container>
       </section>
     </>

@@ -66,7 +66,7 @@ export default function ServicesPage() {
             Not sure which division applies? Start with the constraint, not the
             tool.
           </p>
-          <Button href="/contact">Discuss Your Business</Button>
+          <Button href="/discuss-your-business">Discuss Your Business</Button>
         </Container>
       </section>
     </>

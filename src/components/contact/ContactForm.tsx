@@ -16,15 +16,23 @@ const initial: ContactPayload = {
   businessName: "",
   message: "",
   website: "",
+  hp: "",
 };
 
-export function ContactForm({ mailtoHref }: { mailtoHref: string }) {
+export function ContactForm({
+  mailtoHref,
+  companyEmail,
+}: {
+  mailtoHref: string;
+  companyEmail: string;
+}) {
   const [values, setValues] = useState<ContactPayload>(initial);
   const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [status, setStatus] = useState<
     "idle" | "submitting" | "sent" | "error"
   >("idle");
   const [message, setMessage] = useState("");
+  const [offerEmail, setOfferEmail] = useState(false);
 
   function update<K extends keyof ContactPayload>(
     key: K,
@@ -39,11 +47,13 @@ export function ContactForm({ mailtoHref }: { mailtoHref: string }) {
     setErrors(parsed.errors);
     if (hasContactErrors(parsed.errors)) {
       setStatus("error");
+      setOfferEmail(false);
       setMessage("Please correct the highlighted fields.");
       return;
     }
 
     setStatus("submitting");
+    setOfferEmail(false);
     setMessage("");
     try {
       const response = await fetch("/api/contact", {
@@ -55,23 +65,21 @@ export function ContactForm({ mailtoHref }: { mailtoHref: string }) {
         message?: string;
         status?: string;
         ok?: boolean;
+        email?: string;
       };
-      if (payload.ok && payload.status === "sent") {
+      if (payload.ok === true && payload.status === "sent") {
         setStatus("sent");
         setMessage("Thank you. We received your inquiry and will be in touch.");
         setValues(initial);
         return;
       }
       setStatus("error");
-      setMessage(
-        payload.message ??
-          "The inquiry could not be sent. Email us directly instead.",
-      );
+      setOfferEmail(true);
+      setMessage(payload.message ?? "The inquiry was not sent.");
     } catch {
       setStatus("error");
-      setMessage(
-        "The inquiry could not be sent. Check your connection or email us directly.",
-      );
+      setOfferEmail(true);
+      setMessage("The inquiry was not sent.");
     }
   }
 
@@ -93,7 +101,7 @@ export function ContactForm({ mailtoHref }: { mailtoHref: string }) {
     >
       <div className="grid gap-6 sm:grid-cols-2">
         <Field
-          label="Full name"
+          label="Name"
           name="fullName"
           value={values.fullName}
           error={errors.fullName}
@@ -102,7 +110,7 @@ export function ContactForm({ mailtoHref }: { mailtoHref: string }) {
           autoComplete="name"
         />
         <Field
-          label="Email address"
+          label="Work email"
           name="email"
           type="email"
           value={values.email}
@@ -118,11 +126,11 @@ export function ContactForm({ mailtoHref }: { mailtoHref: string }) {
         value={values.businessName}
         error={errors.businessName}
         onChange={(value) => update("businessName", value)}
-        optional
+        required
         autoComplete="organization"
       />
       <div>
-        <Label htmlFor="message">How can we help?</Label>
+        <Label htmlFor="message">What would you like help with?</Label>
         <textarea
           id="message"
           name="message"
@@ -134,28 +142,49 @@ export function ContactForm({ mailtoHref }: { mailtoHref: string }) {
         />
         {errors.message ? <ErrorText>{errors.message}</ErrorText> : null}
       </div>
+      <Field
+        label="Website URL"
+        name="website"
+        type="url"
+        value={values.website}
+        error={errors.website}
+        onChange={(value) => update("website", value)}
+        optional
+        autoComplete="url"
+        placeholder="https://"
+      />
       <div className="hidden" aria-hidden="true">
-        <label htmlFor="website">Website</label>
+        <label htmlFor="hp">Company site</label>
         <input
-          id="website"
-          name="website"
+          id="hp"
+          name="hp"
           tabIndex={-1}
           autoComplete="off"
-          value={values.website ?? ""}
-          onChange={(event) => update("website", event.target.value)}
+          value={values.hp}
+          onChange={(event) => update("hp", event.target.value)}
         />
       </div>
-      {message ? (
+      {status === "error" && message ? (
         <p role="status" className="text-sm leading-6 text-[#e8b4b4]">
           {message}
+          {offerEmail ? (
+            <>
+              {" "}
+              Email{" "}
+              <a
+                href={mailtoHref}
+                className="text-paper underline-offset-4 hover:text-gold hover:underline"
+              >
+                {companyEmail}
+              </a>{" "}
+              instead.
+            </>
+          ) : null}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={status === "submitting"}>
-          {status === "submitting" ? "Sending…" : "Submit Inquiry"}
-        </Button>
-        <Button href={mailtoHref} variant="ghost">
-          Or email us directly
+          {status === "submitting" ? "Sending…" : "Send inquiry"}
         </Button>
       </div>
     </form>
@@ -191,6 +220,7 @@ function Field({
   required,
   optional,
   autoComplete,
+  placeholder,
 }: {
   label: string;
   name: string;
@@ -201,6 +231,7 @@ function Field({
   required?: boolean;
   optional?: boolean;
   autoComplete?: string;
+  placeholder?: string;
 }) {
   return (
     <div>
@@ -214,6 +245,7 @@ function Field({
         required={required}
         value={value}
         autoComplete={autoComplete}
+        placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         className={inputClass(Boolean(error))}
       />

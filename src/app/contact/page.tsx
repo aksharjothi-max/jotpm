@@ -67,7 +67,9 @@ export default function ContactPage() {
 async function ContactSlot() {
   await connection();
   if (isContactDeliveryConfigured()) {
-    return <ContactForm mailtoHref={mailtoHref} />;
+    return (
+      <ContactForm mailtoHref={mailtoHref} companyEmail={site.contact.email} />
+    );
   }
   return <MailtoCard />;
 }

@@ -67,7 +67,7 @@ export default function ApproachPage() {
             If a current system already holds the truth, the work is to make
             that truth usable—not to start over.
           </p>
-          <Button href="/contact">Discuss Your Business</Button>
+          <Button href="/discuss-your-business">Discuss Your Business</Button>
         </Container>
       </section>
     </>
