@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { site } from "@/config/site";
 import {
   formatInquiryEmail,
   getContactDestination,
@@ -20,7 +21,6 @@ function rateLimited(key: string): boolean {
 }
 
 async function deliverInquiry(data: {
-  fullName: string;
   email: string;
   subject: string;
   text: string;
@@ -52,11 +52,24 @@ async function deliverInquiry(data: {
   if (!response.ok) {
     return {
       ok: false,
-      message: "The inquiry could not be delivered. Email us directly instead.",
+      message: "The inquiry could not be delivered.",
     };
   }
 
   return { ok: true };
+}
+
+function unsentResponse(status: string, extra?: Record<string, unknown>) {
+  return NextResponse.json(
+    {
+      ok: false,
+      status,
+      email: site.contact.email,
+      message: "The inquiry was not sent.",
+      ...extra,
+    },
+    { status: 503 },
+  );
 }
 
 export async function POST(request: Request) {
@@ -67,6 +80,7 @@ export async function POST(request: Request) {
       {
         ok: false,
         status: "rate_limited",
+        email: site.contact.email,
         message: "Too many attempts. Wait a few minutes and try again.",
       },
       { status: 429 },
@@ -91,24 +105,16 @@ export async function POST(request: Request) {
     );
   }
 
-  if (data.website) {
-    return NextResponse.json({ ok: true, status: "received" });
+  if (data.hp) {
+    return unsentResponse("ignored");
   }
 
   if (!isContactDeliveryConfigured()) {
-    return NextResponse.json(
-      {
-        ok: false,
-        status: "unconfigured",
-        message: "Use the email address on this page to send an inquiry.",
-      },
-      { status: 503 },
-    );
+    return unsentResponse("unconfigured");
   }
 
   const { subject, text } = formatInquiryEmail(data);
   const result = await deliverInquiry({
-    fullName: data.fullName,
     email: data.email,
     subject,
     text,
@@ -116,7 +122,12 @@ export async function POST(request: Request) {
 
   if (!result.ok) {
     return NextResponse.json(
-      { ok: false, status: "delivery_failed", message: result.message },
+      {
+        ok: false,
+        status: "delivery_failed",
+        email: site.contact.email,
+        message: result.message,
+      },
       { status: 502 },
     );
   }

@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/partnerships",
     "/contact",
+    "/discuss-your-business",
     "/privacy",
     "/terms",
   ];

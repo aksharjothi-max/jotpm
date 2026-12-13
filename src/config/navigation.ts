@@ -43,7 +43,7 @@ export const primaryNavigation: NavItem[] = [
 ];
 
 export const primaryCta = {
-  href: "/contact",
+  href: "/discuss-your-business",
   label: "Discuss Your Business",
 } as const;
 

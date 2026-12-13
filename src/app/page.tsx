@@ -40,7 +40,7 @@ export default function HomePage() {
               technology.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Button href="/contact">Discuss Your Business</Button>
+              <Button href="/discuss-your-business">Discuss Your Business</Button>
               <Button href="#featured-work" variant="secondary">
                 Explore Our Work
               </Button>
@@ -235,7 +235,7 @@ export default function HomePage() {
               understanding what your business needs.
             </p>
           </div>
-          <Button href="/contact">Discuss Your Business</Button>
+          <Button href="/discuss-your-business">Discuss Your Business</Button>
         </Container>
       </section>
     </>

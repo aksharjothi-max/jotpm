@@ -43,16 +43,24 @@ export default function PrivacyPage() {
             Gmail account is not used for site inquiries.
           </p>
           <p className="mt-3">
-            If a contact form is enabled, it collects full name, email address,
-            optional business name, and a short description of how we can help.
-            Submissions are emailed to the company inbox and are not stored in
-            this application. A hidden field is used only to ignore automated
-            spam. Do not send confidential information you would not put in
-            ordinary email.
+            The Discuss Your Business form collects name, work email, business
+            name, a short description of what you would like help with, and an
+            optional website URL. Submissions are emailed to the company inbox
+            when delivery is configured, and are not stored in this
+            application. A hidden field is used only to ignore automated spam.
+            Do not send confidential information you would not put in ordinary
+            email.
           </p>
           <p className="mt-3">
-            Until an email delivery service is configured, the form is not
-            shown. Use the company email address instead.
+            If email delivery is not configured or a submission cannot be sent,
+            the form does not report success. Use{" "}
+            <a
+              href={`mailto:${site.contact.email}`}
+              className="text-paper underline-offset-4 hover:text-gold hover:underline"
+            >
+              {site.contact.email}
+            </a>{" "}
+            instead.
           </p>
         </section>
         <section>

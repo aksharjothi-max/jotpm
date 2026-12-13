@@ -5,12 +5,16 @@ export type ContactPayload = {
   email: string;
   businessName: string;
   message: string;
-  website?: string;
+  website: string;
+  hp: string;
 };
 
-export type ContactFieldErrors = Partial<Record<keyof ContactPayload, string>>;
+export type ContactFieldErrors = Partial<
+  Record<Exclude<keyof ContactPayload, "hp">, string>
+>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const URL_PATTERN = /^(https?:\/\/)[^\s]+$/i;
 
 function clean(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
@@ -45,15 +49,22 @@ export function parseContactPayload(input: unknown): {
     businessName: clean(source.businessName, 160),
     message: clean(source.message ?? source.challenge, 4000),
     website: clean(source.website, 200),
+    hp: clean(source.hp, 200),
   };
 
   const errors: ContactFieldErrors = {};
-  if (data.fullName.length < 2) errors.fullName = "Enter your full name.";
+  if (data.fullName.length < 2) errors.fullName = "Enter your name.";
   if (!EMAIL_PATTERN.test(data.email)) {
-    errors.email = "Enter a valid email address.";
+    errors.email = "Enter a valid work email.";
+  }
+  if (data.businessName.length < 2) {
+    errors.businessName = "Enter the business name.";
   }
   if (data.message.length < 10) {
-    errors.message = "Tell us a little about how we can help.";
+    errors.message = "Tell us a little about what you would like help with.";
+  }
+  if (data.website && !URL_PATTERN.test(data.website)) {
+    errors.website = "Use a full URL starting with https://";
   }
 
   return { data, errors };
@@ -75,8 +86,9 @@ export function formatInquiryEmail(data: ContactPayload): {
     `Name: ${data.fullName}`,
     `Email: ${data.email}`,
     `Business: ${data.businessName || "(not provided)"}`,
+    `Website: ${data.website || "(not provided)"}`,
     "",
-    "How can we help?",
+    "What would you like help with?",
     data.message,
   ].join("\n");
 
