@@ -8,11 +8,13 @@ export function WorkPreviewCard({
   featured = false,
   priority,
   tone = "dark",
+  showKindBadge = true,
 }: {
   project: WorkProject;
   featured?: boolean;
   priority?: boolean;
   tone?: "dark" | "light";
+  showKindBadge?: boolean;
 }) {
   const light = tone === "light";
 
@@ -27,33 +29,36 @@ export function WorkPreviewCard({
       <Link
         href={project.href}
         className={cn(
-          "relative block aspect-[16/10] overflow-hidden",
-          light ? "bg-[#efeae3]" : "bg-navy-2",
-          featured && "lg:w-[56%] lg:self-center",
+          "relative block overflow-hidden bg-transparent",
+          featured && "lg:w-[56%] lg:shrink-0",
         )}
       >
         <Image
           src={project.previewImage}
           alt={project.previewAlt}
-          fill
+          width={1440}
+          height={900}
           unoptimized
           priority={priority ?? featured}
           sizes={featured ? "(min-width: 1024px) 56vw, 100vw" : "(min-width: 1024px) 50vw, 100vw"}
-          className="object-contain object-center"
+          className="h-auto w-full"
         />
       </Link>
       <div className={cn("flex flex-1 flex-col p-7", featured && "lg:p-10")}>
-        <p
-          className={cn(
-            "text-xs uppercase tracking-[0.16em]",
-            light ? "text-navy/45" : "text-gold",
-          )}
-        >
-          Interactive Demonstration · Concept Project · Synthetic Data
-        </p>
+        {showKindBadge ? (
+          <p
+            className={cn(
+              "text-xs uppercase tracking-[0.16em]",
+              light ? "text-navy/45" : "text-gold",
+            )}
+          >
+            Interactive Demonstration · Concept Project · Synthetic Data
+          </p>
+        ) : null}
         <h3
           className={cn(
-            "mt-4 font-serif leading-snug",
+            "font-serif leading-snug",
+            showKindBadge ? "mt-4" : "mt-0",
             featured ? "text-3xl" : "text-2xl",
             light ? "text-navy" : "text-paper",
           )}
@@ -101,7 +106,7 @@ export function WorkPreviewCard({
             light ? "text-navy" : "text-paper",
           )}
         >
-          Open demonstration →
+          {project.ctaLabel} →
         </Link>
       </div>
     </article>

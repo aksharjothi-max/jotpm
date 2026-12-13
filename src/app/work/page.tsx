@@ -20,8 +20,7 @@ export default function WorkPage() {
           Interactive demonstrations of practical systems.
         </h1>
         <p className="mt-6 max-w-2xl text-lg leading-8 text-mist">
-          Each project below is a working demonstration: a concept project
-          built with synthetic data. Open one to use it.
+          Explore interactive examples built with sample data.
         </p>
         <div className="mt-14 space-y-8">
           {workProjects.map((project, index) => (
@@ -30,6 +29,7 @@ export default function WorkPage() {
               project={project}
               featured
               priority={index < 2}
+              showKindBadge={false}
             />
           ))}
         </div>
