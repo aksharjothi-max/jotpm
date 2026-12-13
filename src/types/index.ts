@@ -35,6 +35,7 @@ export type WorkProject = {
   capabilities: string[];
   previewImage: string;
   previewAlt: string;
+  ctaLabel: string;
   syntheticDisclosure: string;
 };
 

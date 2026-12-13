@@ -26,8 +26,9 @@ export const workProjects: WorkProject[] = [
     previewImage: "/work/business-website.png",
     previewAlt:
       "Screenshot of the Northline Field Services website demonstration",
+    ctaLabel: "Try the quote request",
     syntheticDisclosure:
-      "Interactive demonstration. Concept project using synthetic data. Northline Field Services is a fictional business created for this site.",
+      "Northline Field Services is a fictional business created for this site.",
   },
   {
     slug: "business-intelligence-dashboard",
@@ -53,8 +54,9 @@ export const workProjects: WorkProject[] = [
     ],
     previewImage: "/work/business-intelligence-dashboard.png",
     previewAlt: "Screenshot of the operations dashboard demonstration",
+    ctaLabel: "Explore the dashboard",
     syntheticDisclosure:
-      "Interactive demonstration. Concept project using synthetic data. Figures are not results from a client engagement.",
+      "Figures are synthetic sample data, not results from a client engagement.",
   },
   {
     slug: "customer-management-system",
@@ -80,8 +82,9 @@ export const workProjects: WorkProject[] = [
     ],
     previewImage: "/work/customer-management-system.png",
     previewAlt: "Screenshot of the CRM pipeline demonstration",
+    ctaLabel: "Explore the sales pipeline",
     syntheticDisclosure:
-      "Interactive demonstration. Concept project using synthetic data. Customer names and values are sample records on this device.",
+      "Customer names and values are sample records on this device. Nothing is emailed.",
   },
   {
     slug: "workflow-automation",
@@ -107,8 +110,9 @@ export const workProjects: WorkProject[] = [
     ],
     previewImage: "/work/workflow-automation.png",
     previewAlt: "Screenshot of the workflow simulator demonstration",
+    ctaLabel: "Run the workflow",
     syntheticDisclosure:
-      "Interactive demonstration. Concept project using synthetic data. No emails, CRM writes, or external actions are executed.",
+      "This simulator does not send emails or write to live systems.",
   },
   {
     slug: "client-portal",
@@ -134,8 +138,9 @@ export const workProjects: WorkProject[] = [
     ],
     previewImage: "/work/client-portal.png",
     previewAlt: "Screenshot of the client portal demonstration",
+    ctaLabel: "Explore the client portal",
     syntheticDisclosure:
-      "Interactive demonstration. Concept project using synthetic data. Not a secure production application.",
+      "Public demonstration only. Not a secure production application.",
   },
 ];
 
